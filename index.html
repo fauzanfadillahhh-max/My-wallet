@@ -187,6 +187,40 @@ body {
     font-weight: 600;
 }
 
+.ewallet-detail {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    display: grid;
+    gap: 13px;
+}
+.ewallet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.ewallet-subamount {
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+.ewallet-row .wallet-actions {
+    max-width: 190px;
+}
+.ewallet-row .wallet-actions button {
+    padding: 8px 9px;
+}
+@media(max-width:420px) {
+    .ewallet-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .ewallet-row .wallet-actions {
+        width: 100%;
+        max-width: none;
+    }
+}
+
 .btn-add {
     background: #e9f8ef;
     color: var(--green);
@@ -554,6 +588,13 @@ body {
 
 
 
+/* LOADING & PROFILE */
+.loading{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#0b5cff;background:#f4f6f8;font-weight:700}
+.loading:before{content:"";width:32px;height:32px;border:4px solid #dbe7ff;border-top-color:#0b5cff;border-radius:50%;animation:walletSpin .8s linear infinite}
+@keyframes walletSpin{to{transform:rotate(360deg)}}
+.profile{cursor:default}
+#appPage{display:none}
+
 /* LOGIN & LOADING */
 .login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,#0757d8,#0b5cff 55%,#7aa7ff)}
 .login-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:30px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
@@ -570,9 +611,6 @@ body {
 .loading{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#0b5cff;background:#f4f6f8;font-weight:700}
 .loading:before{content:"";width:32px;height:32px;border:4px solid #dbe7ff;border-top-color:#0b5cff;border-radius:50%;animation:walletSpin .8s linear infinite}
 @keyframes walletSpin{to{transform:rotate(360deg)}}
-.profile{cursor:pointer;transition:background .2s}
-.profile:hover{background:rgba(255,255,255,.3)}
-#appPage{display:none}
 
 </style>
 </head>
@@ -621,7 +659,7 @@ body {
             My<span>Wallet</span>
         </div>
 
-        <div class="profile" id="profileBtn" title="Klik untuk logout">M</div>
+        <div class="profile" id="profileBtn" title="MyWallet">M</div>
 
     </div>
 
@@ -708,47 +746,40 @@ body {
 
 
 
-    <!-- E-WALLET -->
+    <!-- E-WALLET: TOTAL DARI DANA + SEABANK -->
 
     <div class="wallet-card">
 
         <div class="wallet-card-top">
-
-            <div class="wallet-icon">
-                📱
-            </div>
-
+            <div class="wallet-icon">📱</div>
             <div>
-
-                <div class="wallet-name">
-                    E-Wallet
-                </div>
-
-                <div
-                    class="wallet-amount"
-                    id="ewalletBalance">
-                    Rp0
-                </div>
-
+                <div class="wallet-name">E-Wallet</div>
+                <div class="wallet-amount" id="ewalletBalance">Rp0</div>
+                <div class="wallet-name" style="margin-top:5px">Total DANA + SeaBank</div>
             </div>
-
         </div>
 
-
-        <div class="wallet-actions">
-
-            <button
-                class="btn-add"
-                onclick="changeBalance('ewallet','add')">
-                + Tambah
-            </button>
-
-            <button
-                class="btn-minus"
-                onclick="changeBalance('ewallet','minus')">
-                − Kurangi
-            </button>
-
+        <div class="ewallet-detail">
+            <div class="ewallet-row">
+                <div>
+                    <div class="wallet-name">DANA</div>
+                    <div class="ewallet-subamount" id="danaBalance">Rp0</div>
+                </div>
+                <div class="wallet-actions">
+                    <button class="btn-add" onclick="changeBalance('dana','add')">+ Tambah</button>
+                    <button class="btn-minus" onclick="changeBalance('dana','minus')">− Kurangi</button>
+                </div>
+            </div>
+            <div class="ewallet-row">
+                <div>
+                    <div class="wallet-name">SeaBank</div>
+                    <div class="ewallet-subamount" id="seabankBalance">Rp0</div>
+                </div>
+                <div class="wallet-actions">
+                    <button class="btn-add" onclick="changeBalance('seabank','add')">+ Tambah</button>
+                    <button class="btn-minus" onclick="changeBalance('seabank','minus')">− Kurangi</button>
+                </div>
+            </div>
         </div>
 
     </div>
@@ -829,6 +860,11 @@ body {
             Tambah Saldo
         </div>
 
+
+        <div class="input-group" id="walletCategoryGroup" style="display:none">
+            <label>Kategori E-Wallet</label>
+            <input type="text" id="walletCategoryDisplay" readonly>
+        </div>
 
         <div class="input-group">
 
@@ -976,7 +1012,7 @@ const database = firebase.database();
    DATA FIREBASE
 ===================================== */
 
-let wallet = { cash: 0, ewallet: 0 };
+let wallet = { cash: 0, dana: 0, seabank: 0 };
 let wishlist = [];
 let transactions = [];
 let currentWallet = "";
@@ -1086,7 +1122,20 @@ function startSync() {
     syncRefs = [walletRef, transactionsRef, wishlistRef];
     walletRef.on("value", snap => {
         const data = snap.val() || {};
-        wallet = { cash: Number(data.cash) || 0, ewallet: Number(data.ewallet) || 0 };
+        // Kompatibilitas: saldo E-Wallet versi lama dipindahkan ke DANA
+        // hanya jika rincian DANA dan SeaBank belum pernah dibuat.
+        const hasBreakdown = data.dana !== undefined || data.seabank !== undefined;
+        wallet = {
+            cash: Number(data.cash) || 0,
+            dana: hasBreakdown ? (Number(data.dana) || 0) : (Number(data.ewallet) || 0),
+            seabank: hasBreakdown ? (Number(data.seabank) || 0) : 0
+        };
+        if (!hasBreakdown && data.ewallet !== undefined) {
+            userRef.child("wallet").update({
+                dana: Number(data.ewallet) || 0,
+                seabank: 0
+            }).catch(handleDatabaseError);
+        }
         updateDisplay();
     }, handleDatabaseError);
     transactionsRef.on("value", snap => {
@@ -1115,7 +1164,7 @@ function handleDatabaseError(error) {
 
 function databaseReady() {
     if (!currentUser || !userRef) {
-        alert("Sesi login belum siap. Silakan login kembali.");
+        alert("MyWallet masih menyiapkan sesi aman. Tunggu sebentar lalu coba lagi.");
         return false;
     }
     return true;
@@ -1150,11 +1199,12 @@ function formatRupiah(number) {
    TOTAL
 ===================================== */
 
+function getEwalletBalance() {
+    return (Number(wallet.dana) || 0) + (Number(wallet.seabank) || 0);
+}
+
 function getTotalBalance() {
-
-    return wallet.cash +
-           wallet.ewallet;
-
+    return wallet.cash + getEwalletBalance();
 }
 
 
@@ -1171,10 +1221,12 @@ function updateDisplay() {
         formatRupiah(wallet.cash);
 
 
-    document.getElementById(
-        "ewalletBalance"
-    ).textContent =
-        formatRupiah(wallet.ewallet);
+    document.getElementById("ewalletBalance").textContent =
+        formatRupiah(getEwalletBalance());
+    document.getElementById("danaBalance").textContent =
+        formatRupiah(wallet.dana);
+    document.getElementById("seabankBalance").textContent =
+        formatRupiah(wallet.seabank);
 
 
     document.getElementById(
@@ -1203,9 +1255,17 @@ function changeBalance(
 ) {
 
     currentWallet = type;
-
     currentAction = action;
 
+    const categoryGroup = document.getElementById("walletCategoryGroup");
+    const categoryDisplay = document.getElementById("walletCategoryDisplay");
+    if (type === "dana" || type === "seabank") {
+        categoryGroup.style.display = "block";
+        categoryDisplay.value = type === "dana" ? "DANA" : "SeaBank";
+    } else {
+        categoryGroup.style.display = "none";
+        categoryDisplay.value = "";
+    }
 
     document.getElementById(
         "balanceModalTitle"
@@ -1243,12 +1303,22 @@ async function saveBalance() {
     const description = document.getElementById("transactionDescription").value.trim();
     if (!amount || amount <= 0) { alert("Masukkan nominal yang valid."); return; }
     if (!description) { alert("Masukkan keterangan transaksi."); return; }
-    const currentAmount = Number(wallet[currentWallet]) || 0;
+    const currentAmount = currentWallet === "ewallet"
+        ? getEwalletBalance()
+        : (Number(wallet[currentWallet]) || 0);
     if (currentAction === "minus" && amount > currentAmount) { alert("Saldo tidak mencukupi."); return; }
     const newBalance = currentAction === "add" ? currentAmount + amount : currentAmount - amount;
     const id = Date.now();
     const updates = {};
-    updates["wallet/" + currentWallet] = newBalance;
+    // Saldo E-Wallet selalu dihitung dari DANA + SeaBank.
+    if (currentWallet === "cash") {
+        updates["wallet/cash"] = newBalance;
+    } else if (currentWallet === "dana" || currentWallet === "seabank") {
+        updates["wallet/" + currentWallet] = newBalance;
+    } else if (currentWallet === "ewallet") {
+        alert("Pilih kategori DANA atau SeaBank untuk mengubah saldo E-Wallet.");
+        return;
+    }
     updates["transactions/" + id] = {
         id, type: currentAction, wallet: currentWallet,
         amount, description, date: new Date().toISOString()
@@ -1306,10 +1376,12 @@ function renderTransactions() {
                 transaction.type === "add";
 
 
-            const walletName =
-                transaction.wallet === "cash"
-                ? "Cash"
-                : "E-Wallet";
+            const walletName = ({
+                cash: "Cash",
+                dana: "DANA",
+                seabank: "SeaBank",
+                ewallet: "E-Wallet"
+            })[transaction.wallet] || "Dompet";
 
 
             const date =
@@ -1834,13 +1906,13 @@ auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(() => auth.onAuthS
         const email = user.email || "MyWallet";
         document.getElementById("profileBtn").textContent = email.charAt(0).toUpperCase();
         setPage("app");
-        wallet = { cash: 0, ewallet: 0 };
+        wallet = { cash: 0, dana: 0, seabank: 0 };
         wishlist = [];
         transactions = [];
         updateDisplay();
         startSync();
     } else {
-        wallet = { cash: 0, ewallet: 0 };
+        wallet = { cash: 0, dana: 0, seabank: 0 };
         wishlist = [];
         transactions = [];
         document.getElementById("loginPin").value = "";
