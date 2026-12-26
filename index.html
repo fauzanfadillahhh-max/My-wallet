@@ -595,7 +595,98 @@ body {
 .profile{cursor:default}
 #appPage{display:none}
 
-/* LOGIN & LOADING */
+
+/* FILTER RIWAYAT */
+.history-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+}
+.history-toolbar button{
+    border:none;
+    background:#edf4ff;
+    color:var(--primary);
+    padding:9px 13px;
+    border-radius:10px;
+    font-weight:700;
+    cursor:pointer;
+}
+.history-subtitle{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:4px;
+}
+.history-filter{
+    display:none;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:15px;
+    margin:12px 0;
+    box-shadow:var(--shadow);
+}
+.history-filter.active{display:block}
+.history-filter-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+.history-filter label{
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:6px;
+}
+.history-filter input,.history-filter select{
+    width:100%;
+    padding:11px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:white;
+    color:var(--text);
+    font-size:13px;
+}
+.history-filter-actions{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+}
+.history-filter-actions button{
+    flex:1;
+    border:0;
+    border-radius:9px;
+    padding:10px;
+    font-weight:700;
+    cursor:pointer;
+}
+.history-apply{background:var(--primary);color:white}
+.history-today{background:#eef1f4;color:#555}
+@media(max-width:420px){
+    .history-filter-grid{grid-template-columns:1fr}
+}
+
+
+/* PENGURANGAN OTOMATIS */
+.auto-deduction-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;margin:14px 0 24px;box-shadow:var(--shadow)}
+.auto-deduction-list{display:grid;gap:10px}
+.auto-deduction-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid var(--border);border-radius:12px}
+.auto-deduction-name{font-weight:700;margin-bottom:5px}
+.auto-deduction-meta{font-size:12px;color:var(--muted);line-height:1.5}
+.auto-deduction-actions{display:flex;gap:6px;flex-wrap:wrap}
+.auto-deduction-actions button,.auto-add-btn{border:0;border-radius:9px;padding:9px 11px;cursor:pointer;font-weight:600}
+.auto-add-btn{background:var(--primary);color:#fff}
+.auto-toggle-btn{background:#eef2ff;color:#2446a8}
+.auto-delete-btn{background:#fff1f2;color:#be123c}
+.weekday-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.weekday-options label{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:13px}
+.auto-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+
+
+.loading{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#0b5cff;background:#f4f6f8;font-weight:700}
+.loading:before{content:"";width:32px;height:32px;border:4px solid #dbe7ff;border-top-color:#0b5cff;border-radius:50%;animation:walletSpin .8s linear infinite}
+@keyframes walletSpin{to{transform:rotate(360deg)}}
 .login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,#0757d8,#0b5cff 55%,#7aa7ff)}
 .login-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:30px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
 .login-logo{text-align:center;font-size:29px;font-weight:800;color:#0b5cff;margin-bottom:8px}
@@ -607,11 +698,9 @@ body {
 .login-error.show{display:block}
 .setup-toggle{display:block;width:100%;margin-top:15px;border:0;background:transparent;color:#0b5cff;font-size:13px;font-weight:700;cursor:pointer;padding:8px}
 .setup-note{font-size:12px;color:#667085;line-height:1.5;margin:0 0 12px}
-#setupForm .input-group{margin-top:12px}
 .loading{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#0b5cff;background:#f4f6f8;font-weight:700}
 .loading:before{content:"";width:32px;height:32px;border:4px solid #dbe7ff;border-top-color:#0b5cff;border-radius:50%;animation:walletSpin .8s linear infinite}
 @keyframes walletSpin{to{transform:rotate(360deg)}}
-
 </style>
 </head>
 
@@ -788,20 +877,106 @@ body {
 
 
 
+
+<!-- =====================================
+     PENGURANGAN DANA OTOMATIS
+===================================== -->
+<div class="section-title">
+    <h2>Pengurangan Otomatis</h2>
+    <button type="button" class="auto-add-btn" onclick="openAutoDeductionModal()">+ Jadwalkan</button>
+</div>
+<div class="auto-deduction-card">
+    <div class="auto-deduction-list" id="autoDeductionList">
+        <div class="empty">Belum ada jadwal pengurangan otomatis.</div>
+    </div>
+    <div class="auto-note">Jadwal diproses saat MyWallet sedang terbuka di browser. Jika browser atau halaman ditutup, pengurangan akan dijalankan saat MyWallet dibuka kembali dan waktu jadwalnya sudah terlewati.</div>
+</div>
+
+<div class="modal" id="autoDeductionModal">
+    <div class="modal-box">
+        <div class="modal-title" id="autoDeductionModalTitle">Jadwalkan Pengurangan</div>
+        <div class="input-group">
+            <label for="autoWallet">Kurangi dari dompet</label>
+            <select id="autoWallet">
+                <option value="cash">Cash</option>
+                <option value="dana">DANA</option>
+                <option value="seabank">SeaBank</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="autoAmount">Nominal pengurangan (Rp)</label>
+            <input type="number" id="autoAmount" min="1" step="1" placeholder="Contoh: 10000">
+        </div>
+        <div class="input-group">
+            <label for="autoDescription">Keterangan</label>
+            <input type="text" id="autoDescription" maxlength="100" placeholder="Contoh: Langganan bulanan">
+        </div>
+        <div class="input-group">
+            <label for="autoFrequency">Pengulangan</label>
+            <select id="autoFrequency" onchange="toggleAutoWeekdays()">
+                <option value="daily">Setiap hari</option>
+                <option value="weekly">Hari tertentu</option>
+            </select>
+        </div>
+        <div class="input-group" id="autoWeekdayGroup" style="display:none">
+            <label>Pilih hari</label>
+            <div class="weekday-options">
+                <label><input type="checkbox" name="autoWeekday" value="1"> Sen</label>
+                <label><input type="checkbox" name="autoWeekday" value="2"> Sel</label>
+                <label><input type="checkbox" name="autoWeekday" value="3"> Rab</label>
+                <label><input type="checkbox" name="autoWeekday" value="4"> Kam</label>
+                <label><input type="checkbox" name="autoWeekday" value="5"> Jum</label>
+                <label><input type="checkbox" name="autoWeekday" value="6"> Sab</label>
+                <label><input type="checkbox" name="autoWeekday" value="0"> Min</label>
+            </div>
+        </div>
+        <div class="input-group">
+            <label for="autoTime">Jam pengurangan</label>
+            <input type="time" id="autoTime" value="08:00">
+        </div>
+        <div class="modal-buttons">
+            <button type="button" class="cancel-btn" onclick="closeModal('autoDeductionModal')">Batal</button>
+            <button type="button" class="save-btn" onclick="saveAutoDeduction()">Simpan Jadwal</button>
+        </div>
+    </div>
+</div>
+
 <!-- =====================================
      TRANSACTION HISTORY
 ===================================== -->
 
-<div class="section-title history">
+<div class="section-title history history-toolbar">
 
-    <h2>Riwayat Transaksi</h2>
+    <div>
+        <h2 id="historyHeading">Riwayat Hari Ini</h2>
+        <div class="history-subtitle" id="historySubtitle"></div>
+    </div>
 
-    <button onclick="clearHistory()">
-        Hapus Semua
-    </button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" onclick="toggleHistoryFilter()" id="historyFilterToggle">Riwayat Lain</button>
+        <button type="button" onclick="clearHistory()">Hapus Semua</button>
+    </div>
 
 </div>
 
+<div class="history-filter" id="historyFilterPanel">
+    <div class="history-filter-grid">
+        <div>
+            <label for="historyMonth">Pilih Bulan</label>
+            <input type="month" id="historyMonth">
+        </div>
+        <div>
+            <label for="historyDay">Pilih Hari</label>
+            <select id="historyDay">
+                <option value="">Semua hari dalam bulan</option>
+            </select>
+        </div>
+    </div>
+    <div class="history-filter-actions">
+        <button type="button" class="history-today" onclick="showTodayHistory()">Hari Ini</button>
+        <button type="button" class="history-apply" onclick="applyHistoryFilter()">Tampilkan Riwayat</button>
+    </div>
+</div>
 
 <div
     class="history-card"
@@ -1015,6 +1190,9 @@ const database = firebase.database();
 let wallet = { cash: 0, dana: 0, seabank: 0 };
 let wishlist = [];
 let transactions = [];
+let autoDeductions = [];
+let editingAutoDeductionId = null;
+let autoDeductionTimer = null;
 let currentWallet = "";
 let currentAction = "";
 let auth = firebase.auth();
@@ -1023,6 +1201,92 @@ let userRef = null;
 let syncStarted = false;
 let syncRefs = [];
 let isPinSetupInProgress = false;
+
+let historyView = "today";
+let historyMonthValue = "";
+let historyDayValue = "";
+
+function localDateParts(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return { year, month, day, monthKey: `${year}-${month}`, dateKey: `${year}-${month}-${day}` };
+}
+
+function getTransactionDateKey(transaction) {
+    const date = new Date(transaction.date);
+    if (Number.isNaN(date.getTime())) return "";
+    return localDateParts(date).dateKey;
+}
+
+function toggleHistoryFilter() {
+    const panel = document.getElementById("historyFilterPanel");
+    const isOpen = panel.classList.toggle("active");
+    document.getElementById("historyFilterToggle").textContent = isOpen ? "Tutup Filter" : "Riwayat Lain";
+    if (isOpen) {
+        if (!document.getElementById("historyMonth").value) {
+            document.getElementById("historyMonth").value = localDateParts().monthKey;
+        }
+        updateHistoryDayOptions();
+    }
+}
+
+function updateHistoryDayOptions() {
+    const monthInput = document.getElementById("historyMonth");
+    const daySelect = document.getElementById("historyDay");
+    const monthValue = monthInput.value;
+    const previousDay = daySelect.value;
+    daySelect.innerHTML = '<option value="">Semua hari dalam bulan</option>';
+    if (!/^\\d{4}-\\d{2}$/.test(monthValue)) return;
+    const [year, month] = monthValue.split("-").map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+        const option = document.createElement("option");
+        option.value = String(day).padStart(2, "0");
+        option.textContent = `Tanggal ${day}`;
+        daySelect.appendChild(option);
+    }
+    if (previousDay && Number(previousDay) <= daysInMonth) daySelect.value = previousDay;
+}
+
+function applyHistoryFilter() {
+    const month = document.getElementById("historyMonth").value;
+    const day = document.getElementById("historyDay").value;
+    if (!month) {
+        alert("Pilih bulan terlebih dahulu.");
+        return;
+    }
+    historyView = "custom";
+    historyMonthValue = month;
+    historyDayValue = day;
+    document.getElementById("historyFilterPanel").classList.remove("active");
+    document.getElementById("historyFilterToggle").textContent = "Riwayat Lain";
+    renderTransactions();
+}
+
+function showTodayHistory() {
+    historyView = "today";
+    historyMonthValue = "";
+    historyDayValue = "";
+    document.getElementById("historyFilterPanel").classList.remove("active");
+    document.getElementById("historyFilterToggle").textContent = "Riwayat Lain";
+    document.getElementById("historyMonth").value = localDateParts().monthKey;
+    updateHistoryDayOptions();
+    renderTransactions();
+}
+
+function getVisibleTransactions() {
+    if (historyView === "today") {
+        const today = localDateParts().dateKey;
+        return transactions.filter(item => getTransactionDateKey(item) === today);
+    }
+    return transactions.filter(item => {
+        const dateKey = getTransactionDateKey(item);
+        if (!dateKey.startsWith(historyMonthValue)) return false;
+        return !historyDayValue || dateKey.endsWith("-" + historyDayValue);
+    });
+}
+
 
 function showLoginError(message) {
     const box = document.getElementById("loginError");
@@ -1871,6 +2135,947 @@ document
 
 
 
+
+function startSync() {
+    if (!userRef || syncStarted) return;
+    syncStarted = true;
+    const walletRef = userRef.child("wallet");
+    const transactionsRef = userRef.child("transactions");
+    const wishlistRef = userRef.child("wishlist");
+    const autoDeductionsRef = userRef.child("scheduledDeductions");
+    syncRefs = [walletRef, transactionsRef, wishlistRef, autoDeductionsRef];
+    walletRef.on("value", snap => {
+        const data = snap.val() || {};
+        // Kompatibilitas: saldo E-Wallet versi lama dipindahkan ke DANA
+        // hanya jika rincian DANA dan SeaBank belum pernah dibuat.
+        const hasBreakdown = data.dana !== undefined || data.seabank !== undefined;
+        wallet = {
+            cash: Number(data.cash) || 0,
+            dana: hasBreakdown ? (Number(data.dana) || 0) : (Number(data.ewallet) || 0),
+            seabank: hasBreakdown ? (Number(data.seabank) || 0) : 0
+        };
+        if (!hasBreakdown && data.ewallet !== undefined) {
+            userRef.child("wallet").update({
+                dana: Number(data.ewallet) || 0,
+                seabank: 0
+            }).catch(handleDatabaseError);
+        }
+        updateDisplay();
+    }, handleDatabaseError);
+    transactionsRef.on("value", snap => {
+        const data = snap.val() || {};
+        transactions = Object.values(data).filter(Boolean).sort((a,b) => Number(b.id || 0) - Number(a.id || 0));
+        renderTransactions();
+    }, handleDatabaseError);
+    wishlistRef.on("value", snap => {
+        const data = snap.val() || {};
+        wishlist = Object.values(data).filter(Boolean).sort((a,b) => Number(a.id || 0) - Number(b.id || 0));
+        renderWishlist();
+    }, handleDatabaseError);
+    autoDeductionsRef.on("value", snap => {
+        const data = snap.val() || {};
+        autoDeductions = Object.values(data).filter(Boolean).sort((a,b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+        renderAutoDeductions();
+        processDueAutoDeductions();
+    }, handleDatabaseError);
+    if (autoDeductionTimer) clearInterval(autoDeductionTimer);
+    autoDeductionTimer = setInterval(processDueAutoDeductions, 30000);
+}
+
+function stopSync() {
+    syncRefs.forEach(ref => ref.off());
+    syncRefs = [];
+    userRef = null;
+    syncStarted = false;
+}
+
+function handleDatabaseError(error) {
+    console.error("Firebase Database:", error);
+    alert("Gagal mengakses database. Periksa koneksi dan Firebase Rules: " + error.message);
+}
+
+function databaseReady() {
+    if (!currentUser || !userRef) {
+        alert("MyWallet masih menyiapkan sesi aman. Tunggu sebentar lalu coba lagi.");
+        return false;
+    }
+    return true;
+}
+
+
+
+
+
+
+/* =====================================
+   PENGURANGAN DANA OTOMATIS
+===================================== */
+const weekdayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+function toggleAutoWeekdays() {
+    document.getElementById("autoWeekdayGroup").style.display =
+        document.getElementById("autoFrequency").value === "weekly" ? "block" : "none";
+}
+
+function openAutoDeductionModal(id = null) {
+    editingAutoDeductionId = id;
+    const rule = id ? autoDeductions.find(item => String(item.id) === String(id)) : null;
+    document.getElementById("autoDeductionModalTitle").textContent = rule ? "Edit Jadwal Pengurangan" : "Jadwalkan Pengurangan";
+    document.getElementById("autoWallet").value = rule?.wallet || "cash";
+    document.getElementById("autoAmount").value = rule?.amount ?? "";
+    document.getElementById("autoDescription").value = rule?.description || "";
+    document.getElementById("autoFrequency").value = rule?.frequency || "daily";
+    document.getElementById("autoTime").value = rule?.time || "08:00";
+    document.querySelectorAll('input[name="autoWeekday"]').forEach(box => {
+        box.checked = !!(rule?.weekdays || []).includes(Number(box.value));
+    });
+    toggleAutoWeekdays();
+    document.getElementById("autoDeductionModal").classList.add("active");
+}
+
+async function saveAutoDeduction() {
+    if (!databaseReady()) return;
+    const walletName = document.getElementById("autoWallet").value;
+    const amount = Number(document.getElementById("autoAmount").value);
+    const description = document.getElementById("autoDescription").value.trim();
+    const frequency = document.getElementById("autoFrequency").value;
+    const time = document.getElementById("autoTime").value;
+    const weekdays = [...document.querySelectorAll('input[name="autoWeekday"]:checked')].map(box => Number(box.value));
+    if (!amount || amount <= 0 || !Number.isSafeInteger(amount)) { alert("Masukkan nominal rupiah yang valid."); return; }
+    if (!description) { alert("Masukkan keterangan pengurangan."); return; }
+    if (!time) { alert("Tentukan jam pengurangan."); return; }
+    if (frequency === "weekly" && weekdays.length === 0) { alert("Pilih minimal satu hari."); return; }
+
+    const id = editingAutoDeductionId || Date.now();
+    const oldRule = autoDeductions.find(item => String(item.id) === String(id));
+    const rule = {
+        id, wallet: walletName, amount, description, frequency, weekdays,
+        time, active: oldRule ? oldRule.active !== false : true,
+        createdAt: oldRule?.createdAt || Date.now(),
+        // Saat aturan diedit, jadwal hari ini boleh diproses sesuai jam yang baru.
+        lastRunDate: oldRule ? (oldRule.time === time && oldRule.frequency === frequency &&
+            JSON.stringify(oldRule.weekdays || []) === JSON.stringify(weekdays) ? (oldRule.lastRunDate || "") : "") : ""
+    };
+    try {
+        await userRef.child("scheduledDeductions/" + id).set(rule);
+        closeModal("autoDeductionModal");
+    } catch (err) {
+        alert("Jadwal gagal disimpan: " + err.message);
+    }
+}
+
+function renderAutoDeductions() {
+    const container = document.getElementById("autoDeductionList");
+    if (!container) return;
+    container.innerHTML = "";
+    if (!autoDeductions.length) {
+        container.innerHTML = '<div class="empty">Belum ada jadwal pengurangan otomatis.</div>';
+        return;
+    }
+    autoDeductions.forEach(rule => {
+        const days = rule.frequency === "daily" ? "Setiap hari" :
+            (rule.weekdays || []).slice().sort((a,b) => (a === 0 ? 7 : a) - (b === 0 ? 7 : b)).map(day => weekdayNames[day]).join(", ");
+        const walletLabel = ({cash:"Cash", dana:"DANA", seabank:"SeaBank"})[rule.wallet] || rule.wallet;
+        const item = document.createElement("div");
+        item.className = "auto-deduction-item";
+        item.innerHTML = `
+            <div>
+                <div class="auto-deduction-name">${escapeHTML(rule.description || "Pengurangan otomatis")}</div>
+                <div class="auto-deduction-meta">${escapeHTML(walletLabel)} · ${formatRupiah(Number(rule.amount) || 0)}<br>${escapeHTML(days)} pukul ${escapeHTML(rule.time || "--:--")}<br>${rule.active === false ? "Dijeda" : "Aktif"}</div>
+            </div>
+            <div class="auto-deduction-actions">
+                <button type="button" class="auto-toggle-btn" onclick="toggleAutoDeduction('${rule.id}')">${rule.active === false ? "Aktifkan" : "Jeda"}</button>
+                <button type="button" class="auto-toggle-btn" onclick="openAutoDeductionModal('${rule.id}')">Edit</button>
+                <button type="button" class="auto-delete-btn" onclick="deleteAutoDeduction('${rule.id}')">Hapus</button>
+            </div>`;
+        container.appendChild(item);
+    });
+}
+
+async function toggleAutoDeduction(id) {
+    if (!databaseReady()) return;
+    const rule = autoDeductions.find(item => String(item.id) === String(id));
+    if (!rule) return;
+    try { await userRef.child("scheduledDeductions/" + id + "/active").set(rule.active === false); }
+    catch (err) { alert("Status jadwal gagal diubah: " + err.message); }
+}
+
+async function deleteAutoDeduction(id) {
+    if (!databaseReady() || !confirm("Hapus jadwal pengurangan otomatis ini?")) return;
+    try { await userRef.child("scheduledDeductions/" + id).remove(); }
+    catch (err) { alert("Jadwal gagal dihapus: " + err.message); }
+}
+
+async function processDueAutoDeductions() {
+    if (!databaseReady() || !document.getElementById("appPage") ||
+        document.getElementById("appPage").style.display === "none") return;
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+    const currentTime = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    const weekday = now.getDay();
+
+    for (const rule of autoDeductions) {
+        if (!rule || rule.active === false || !rule.time || currentTime < rule.time) continue;
+        if (rule.frequency === "weekly" && !(rule.weekdays || []).includes(weekday)) continue;
+        if (rule.frequency !== "daily" && rule.frequency !== "weekly") continue;
+        if (rule.lastRunDate === today) continue;
+
+        // Transaksi pada node pengguna membuat klaim jadwal, pemotongan saldo,
+        // dan pencatatan riwayat berlangsung atomik serta mencegah potong ganda.
+        try {
+            const result = await userRef.transaction(data => {
+                if (!data || !data.scheduledDeductions || !data.scheduledDeductions[rule.id]) return;
+                const currentRule = data.scheduledDeductions[rule.id];
+                if (currentRule.active === false || currentRule.lastRunDate === today) return;
+                if (currentRule.time !== rule.time || currentRule.frequency !== rule.frequency) return;
+                if (currentRule.frequency === "weekly" && !(currentRule.weekdays || []).includes(weekday)) return;
+                const currentWallet = Number((data.wallet || {})[rule.wallet]) || 0;
+                currentRule.lastRunDate = today;
+                currentRule.lastRunAt = now.toISOString();
+                if (currentWallet < Number(currentRule.amount)) {
+                    currentRule.lastStatus = "insufficient";
+                    return data;
+                }
+                data.wallet = data.wallet || {};
+                data.wallet[rule.wallet] = currentWallet - Number(currentRule.amount);
+                data.transactions = data.transactions || {};
+                const transactionId = `auto_${rule.id}_${today}`;
+                data.transactions[transactionId] = {
+                    id: Date.now(), type: "minus", wallet: rule.wallet,
+                    amount: Number(currentRule.amount),
+                    description: `${currentRule.description} (otomatis)`,
+                    date: now.toISOString(), automatic: true, scheduleId: String(rule.id)
+                };
+                currentRule.lastStatus = "success";
+                return data;
+            }, undefined, false);
+            if (result.committed && result.snapshot.exists()) {
+                const finalRule = result.snapshot.child("scheduledDeductions/" + rule.id).val();
+                if (finalRule?.lastRunDate === today && finalRule?.lastStatus === "insufficient") {
+                    console.warn("Pengurangan otomatis dilewati karena saldo tidak cukup:", rule.description);
+                }
+            }
+        } catch (err) {
+            console.error("Pengurangan otomatis gagal diproses:", err);
+        }
+    }
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) processDueAutoDeductions();
+});
+
+
+/* =====================================
+   RUPIAH
+===================================== */
+
+function formatRupiah(number) {
+
+    return new Intl.NumberFormat(
+        "id-ID",
+        {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0
+        }
+    ).format(number);
+
+}
+
+
+
+
+
+/* =====================================
+   TOTAL
+===================================== */
+
+function getEwalletBalance() {
+    return (Number(wallet.dana) || 0) + (Number(wallet.seabank) || 0);
+}
+
+function getTotalBalance() {
+    return wallet.cash + getEwalletBalance();
+}
+
+
+
+/* =====================================
+   UPDATE
+===================================== */
+
+function updateDisplay() {
+
+    document.getElementById(
+        "cashBalance"
+    ).textContent =
+        formatRupiah(wallet.cash);
+
+
+    document.getElementById("ewalletBalance").textContent =
+        formatRupiah(getEwalletBalance());
+    document.getElementById("danaBalance").textContent =
+        formatRupiah(wallet.dana);
+    document.getElementById("seabankBalance").textContent =
+        formatRupiah(wallet.seabank);
+
+
+    document.getElementById(
+        "totalBalance"
+    ).textContent =
+        formatRupiah(
+            getTotalBalance()
+        );
+
+
+    renderTransactions();
+
+    renderWishlist();
+
+}
+
+
+
+/* =====================================
+   CHANGE BALANCE
+===================================== */
+
+function changeBalance(
+    type,
+    action
+) {
+
+    currentWallet = type;
+    currentAction = action;
+
+    const categoryGroup = document.getElementById("walletCategoryGroup");
+    const categoryDisplay = document.getElementById("walletCategoryDisplay");
+    if (type === "dana" || type === "seabank") {
+        categoryGroup.style.display = "block";
+        categoryDisplay.value = type === "dana" ? "DANA" : "SeaBank";
+    } else {
+        categoryGroup.style.display = "none";
+        categoryDisplay.value = "";
+    }
+
+    document.getElementById(
+        "balanceModalTitle"
+    ).textContent =
+        action === "add"
+        ? "Tambah Saldo"
+        : "Kurangi Saldo";
+
+
+    document.getElementById(
+        "balanceInput"
+    ).value = "";
+
+
+    document.getElementById(
+        "transactionDescription"
+    ).value = "";
+
+
+    document.getElementById(
+        "balanceModal"
+    ).classList.add("active");
+
+}
+
+
+
+/* =====================================
+   SAVE BALANCE
+===================================== */
+
+async function saveBalance() {
+    if (!databaseReady()) return;
+    const amount = Number(document.getElementById("balanceInput").value);
+    const description = document.getElementById("transactionDescription").value.trim();
+    if (!amount || amount <= 0) { alert("Masukkan nominal yang valid."); return; }
+    if (!description) { alert("Masukkan keterangan transaksi."); return; }
+    const currentAmount = currentWallet === "ewallet"
+        ? getEwalletBalance()
+        : (Number(wallet[currentWallet]) || 0);
+    if (currentAction === "minus" && amount > currentAmount) { alert("Saldo tidak mencukupi."); return; }
+    const newBalance = currentAction === "add" ? currentAmount + amount : currentAmount - amount;
+    const id = Date.now();
+    const updates = {};
+    // Saldo E-Wallet selalu dihitung dari DANA + SeaBank.
+    if (currentWallet === "cash") {
+        updates["wallet/cash"] = newBalance;
+    } else if (currentWallet === "dana" || currentWallet === "seabank") {
+        updates["wallet/" + currentWallet] = newBalance;
+    } else if (currentWallet === "ewallet") {
+        alert("Pilih kategori DANA atau SeaBank untuk mengubah saldo E-Wallet.");
+        return;
+    }
+    updates["transactions/" + id] = {
+        id, type: currentAction, wallet: currentWallet,
+        amount, description, date: new Date().toISOString()
+    };
+    try {
+        await userRef.update(updates);
+        closeModal("balanceModal");
+    } catch (err) {
+        alert("Transaksi gagal disimpan ke Firebase: " + err.message);
+    }
+}
+
+
+function renderTransactions() {
+
+    const container =
+        document.getElementById(
+            "historyContainer"
+        );
+
+
+    container.innerHTML = "";
+
+
+    const visibleTransactions = getVisibleTransactions();
+
+    if (
+        visibleTransactions.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="empty">
+
+                Tidak ada transaksi pada tanggal atau bulan ini.
+
+                <br>
+
+                Riwayat penambahan
+                dan pengurangan saldo
+                akan muncul di sini.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    visibleTransactions.forEach(
+        transaction => {
+
+            const income =
+                transaction.type === "add";
+
+
+            const walletName = ({
+                cash: "Cash",
+                dana: "DANA",
+                seabank: "SeaBank",
+                ewallet: "E-Wallet"
+            })[transaction.wallet] || "Dompet";
+
+
+            const date =
+                new Date(
+                    transaction.date
+                );
+
+
+            const formattedDate =
+                date.toLocaleDateString(
+                    "id-ID",
+                    {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric"
+                    }
+                );
+
+
+            const formattedTime =
+                date.toLocaleTimeString(
+                    "id-ID",
+                    {
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    }
+                );
+
+
+            const div =
+                document.createElement(
+                    "div"
+                );
+
+
+            div.className =
+                "transaction";
+
+
+            div.innerHTML = `
+
+                <div class="
+                    transaction-icon
+                    ${income
+                        ? "income"
+                        : "expense"}
+                ">
+
+                    ${income ? "↓" : "↑"}
+
+                </div>
+
+
+                <div
+                    class="transaction-info">
+
+                    <div
+                        class="transaction-title">
+
+                        ${income
+                            ? "Penambahan Saldo"
+                            : "Pengurangan Saldo"}
+
+                        · ${walletName}
+
+                    </div>
+
+
+                    <div
+                        class="
+                            transaction-description
+                        ">
+
+                        ${escapeHTML(
+                            transaction.description
+                        )}
+
+                    </div>
+
+
+                    <div
+                        class="transaction-date">
+
+                        ${formattedDate}
+                        ·
+                        ${formattedTime}
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="
+                        transaction-amount
+                        ${income
+                            ? "income"
+                            : "expense"}
+                    ">
+
+                    ${income ? "+" : "-"}
+                    ${formatRupiah(
+                        transaction.amount
+                    )}
+
+                </div>
+
+
+                <button
+                    class="delete-transaction"
+                    onclick="
+                        deleteTransaction(
+                            ${transaction.id}
+                        )
+                    "
+                    title="Hapus transaksi">
+
+                    ×
+
+                </button>
+
+            `;
+
+
+            container.appendChild(div);
+
+        }
+    );
+
+}
+
+
+
+/* =====================================
+   DELETE TRANSACTION
+===================================== */
+
+async function deleteTransaction(id) {
+    if (!databaseReady()) return;
+    if (!confirm("Hapus transaksi ini?")) return;
+    try { await userRef.child("transactions/" + id).remove(); }
+    catch (err) { alert("Gagal menghapus transaksi: " + err.message); }
+}
+
+
+
+/* =====================================
+   CLEAR HISTORY
+===================================== */
+
+async function clearHistory() {
+    if (!databaseReady()) return;
+    if (transactions.length === 0) return;
+    if (!confirm("Hapus semua riwayat transaksi?")) return;
+    try { await userRef.child("transactions").remove(); }
+    catch (err) { alert("Gagal menghapus riwayat: " + err.message); }
+}
+
+
+
+/* =====================================
+   WISHLIST
+===================================== */
+
+function openWishlistModal() {
+
+    document.getElementById(
+        "itemName"
+    ).value = "";
+
+
+    document.getElementById(
+        "itemPrice"
+    ).value = "";
+
+
+    document.getElementById(
+        "wishlistModal"
+    ).classList.add("active");
+
+}
+
+
+
+/* =====================================
+   SAVE WISHLIST
+===================================== */
+
+async function saveWishlist() {
+    if (!databaseReady()) return;
+    const name = document.getElementById("itemName").value.trim();
+    const price = Number(document.getElementById("itemPrice").value);
+    if (!name) { alert("Nama barang belum diisi."); return; }
+    if (!price || price <= 0) { alert("Masukkan harga yang valid."); return; }
+    const id = Date.now();
+    try {
+        await userRef.child("wishlist/" + id).set({ id, name, price });
+        closeModal("wishlistModal");
+    } catch (err) {
+        alert("Wishlist gagal disimpan ke Firebase: " + err.message);
+    }
+}
+
+
+function renderWishlist() {
+
+    const container =
+        document.getElementById(
+            "wishlistContainer"
+        );
+
+
+    container.innerHTML = "";
+
+
+    if (
+        wishlist.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="empty">
+
+                Belum ada Wishlist.
+
+                <br>
+
+                Tambahkan barang
+                yang ingin kamu beli.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    const total =
+        getTotalBalance();
+
+
+    wishlist.forEach(item => {
+
+        const enough =
+            total >= item.price;
+
+
+        let percentage =
+            (
+                total /
+                item.price
+            ) * 100;
+
+
+        if (percentage > 100) {
+
+            percentage = 100;
+
+        }
+
+
+        const card =
+            document.createElement(
+                "div"
+            );
+
+
+        card.className =
+            "wishlist-card";
+
+
+        card.innerHTML = `
+
+            <div class="wishlist-top">
+
+                <div>
+
+                    <div class="item-name">
+
+                        ${escapeHTML(
+                            item.name
+                        )}
+
+                    </div>
+
+
+                    <div class="
+                        item-price
+                        ${
+                            enough
+                            ? "price-enough"
+                            : "price-not-enough"
+                        }
+                    ">
+
+                        ${formatRupiah(
+                            item.price
+                        )}
+
+                    </div>
+
+                </div>
+
+
+                <div class="
+                    status
+                    ${
+                        enough
+                        ? "status-enough"
+                        : "status-not-enough"
+                    }
+                ">
+
+                    ${
+                        enough
+                        ? "SALDO CUKUP"
+                        : "BELUM CUKUP"
+                    }
+
+                </div>
+
+            </div>
+
+
+            <div class="progress-bg">
+
+                <div
+                    class="
+                        progress
+                        ${
+                            enough
+                            ? "complete"
+                            : ""
+                        }
+                    "
+                    style="
+                        width:${percentage}%
+                    "
+                ></div>
+
+            </div>
+
+
+            <div class="item-info">
+
+                <span>
+
+                    ${
+                        enough
+
+                        ? "Bisa dibeli sekarang"
+
+                        : "Kurang " +
+                          formatRupiah(
+                              item.price - total
+                          )
+                    }
+
+                </span>
+
+
+                <span>
+
+                    ${Math.round(
+                        percentage
+                    )}%
+
+                </span>
+
+            </div>
+
+
+            <div class="item-actions">
+
+                <button
+                    class="delete-btn"
+                    onclick="
+                        deleteWishlist(
+                            ${item.id}
+                        )
+                    ">
+
+                    Hapus
+
+                </button>
+
+            </div>
+
+        `;
+
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+
+/* =====================================
+   DELETE WISHLIST
+===================================== */
+
+async function deleteWishlist(id) {
+    if (!databaseReady()) return;
+    if (!confirm("Hapus barang dari Wishlist?")) return;
+    try { await userRef.child("wishlist/" + id).remove(); }
+    catch (err) { alert("Gagal menghapus wishlist: " + err.message); }
+}
+
+
+
+/* =====================================
+   CLOSE MODAL
+===================================== */
+
+function closeModal(id) {
+
+    document.getElementById(
+        id
+    ).classList.remove("active");
+
+}
+
+
+
+/* =====================================
+   ESCAPE HTML
+===================================== */
+
+function escapeHTML(text) {
+
+    return text
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+}
+
+
+
+
+/* INISIALISASI FILTER RIWAYAT */
+document.addEventListener("DOMContentLoaded", () => {
+    const monthInput = document.getElementById("historyMonth");
+    if (monthInput) {
+        monthInput.value = localDateParts().monthKey;
+        monthInput.addEventListener("change", updateHistoryDayOptions);
+        updateHistoryDayOptions();
+    }
+});
+
+/* =====================================
+   CLICK OUTSIDE MODAL
+===================================== */
+
+document
+.querySelectorAll(".modal")
+.forEach(modal => {
+
+    modal.addEventListener(
+        "click",
+        function(e) {
+
+            if (
+                e.target === modal
+            ) {
+
+                modal.classList.remove(
+                    "active"
+                );
+
+            }
+
+        }
+    );
+
+});
+
+
+
 /* =====================================
    AUTH & INITIALIZE
 ===================================== */
@@ -1909,12 +3114,14 @@ auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(() => auth.onAuthS
         wallet = { cash: 0, dana: 0, seabank: 0 };
         wishlist = [];
         transactions = [];
+        autoDeductions = [];
         updateDisplay();
         startSync();
     } else {
         wallet = { cash: 0, dana: 0, seabank: 0 };
         wishlist = [];
         transactions = [];
+        autoDeductions = [];
         document.getElementById("loginPin").value = "";
         setPage("login");
     }
@@ -1923,6 +3130,8 @@ auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(() => auth.onAuthS
     showLoginError("Gagal menyiapkan autentikasi Firebase. Muat ulang halaman.");
     setPage("login");
 });
+
+
 
 </script>
 
